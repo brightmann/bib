@@ -24,7 +24,7 @@ jobs:
         run: |
           sed -i 's#"node-sass": "^4.5.3"#"node-sass": "npm:sass@1.32.13"#' package.json
           sed -i "s#gitHubUsername: 'bingoogolapple'#gitHubUsername: 'brightmann'#" src/store/modules/account.js
-          sed -i "s#repo: 'bingoogolapple/bingoogolapple.github.io'#repo: 'brightmann/bga_issue_blog_vue'#" src/store/modules/account.js
+          sed -i "s#repo: 'bingoogolapple/bingoogolapple.github.io'#repo: '${{ github.repository }}'#" src/store/modules/account.js
           sed -i "s#copyright: '2014 - 2018'#copyright: '2026'#" src/store/modules/account.js
           sed -i "s#recordNumber: '[^']*'#recordNumber: null#" src/store/modules/account.js
       - run: npm install --legacy-peer-deps --no-audit --no-fund
