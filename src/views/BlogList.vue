@@ -160,6 +160,14 @@
         this.totalNum = 0
         this.currentPage = 1
         this.getIssues()
+        this.syncPageQuery()
+      },
+      '$route.query.page' () {
+        const page = this.pageFromRoute()
+        if (page !== this.currentPage) {
+          this.currentPage = page
+          this.getIssues()
+        }
       }
     },
     computed: {
@@ -178,10 +186,22 @@
       searchIssues () {
         this.currentPage = 1
         this.getIssues()
+        this.syncPageQuery()
       },
       handleCurrentPageChanged (val) {
         this.currentPage = val
         this.getIssues()
+        this.syncPageQuery()
+      },
+      pageFromRoute () {
+        const page = parseInt(this.$route.query.page)
+        return page > 0 ? page : 1
+      },
+      syncPageQuery () {
+        const page = this.currentPage > 1 ? String(this.currentPage) : undefined
+        if (this.$route.query.page !== page) {
+          this.$router.push({ name: 'BlogList', query: page ? { page: page } : {} })
+        }
       },
       getIssues () {
         this.isNoData = false
@@ -205,6 +225,7 @@
     },
     mounted () {
       this.$nextTick(() => {
+        this.currentPage = this.pageFromRoute()
         this.getIssues()
       })
     }
