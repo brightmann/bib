@@ -1,0 +1,43 @@
+name: Deploy to GitHub Pages
+on:
+  push:
+    branches: [vue]
+  workflow_dispatch:
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+concurrency:
+  group: pages
+  cancel-in-progress: true
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    env:
+      NODE_OPTIONS: --openssl-legacy-provider
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Point the blog at brightmann and swap node-sass for sass
+        run: |
+          sed -i 's#"node-sass": "^4.5.3"#"node-sass": "npm:sass@1.32.13"#' package.json
+          sed -i "s#gitHubUsername: 'bingoogolapple'#gitHubUsername: 'brightmann'#" src/store/modules/account.js
+          sed -i "s#repo: 'bingoogolapple/bingoogolapple.github.io'#repo: 'brightmann/bga_issue_blog_vue'#" src/store/modules/account.js
+          sed -i "s#copyright: '2014 - 2018'#copyright: '2026'#" src/store/modules/account.js
+          sed -i "s#recordNumber: '[^']*'#recordNumber: null#" src/store/modules/account.js
+      - run: npm install --legacy-peer-deps --no-audit --no-fund
+      - run: npm run build
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: docs
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4
